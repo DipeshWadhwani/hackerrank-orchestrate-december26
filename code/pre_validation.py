@@ -74,7 +74,10 @@ def build_case_evidence_bundle(request: MarketingRequest) -> CaseEvidenceBundle:
         warnings.extend(item.warnings)
 
     # Collect all valid source IDs visible by as_of for post-agent provenance checks
-    valid_source_ids: set[str] = set()
+    valid_source_ids: set[str] = {
+        request.case_id,
+        request.campaign_id,
+    }
     valid_source_ids.update(s["scope_id"] for s in scopes)
     valid_source_ids.update(a["ad_id"] for a in ads)
     valid_source_ids.update(d["delivery_id"] for d in deliveries)

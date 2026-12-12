@@ -68,6 +68,8 @@ class SecondaryMetric(StrictModel):
     operator: SecondaryOperator
     limit: float | int
     meets_limit: bool | None
+    numerator: int | None = None
+    denominator: int | None = None
 
 
 class DecisionMetricItem(StrictModel):
@@ -77,6 +79,8 @@ class DecisionMetricItem(StrictModel):
     scope: ScopeRef
     primary: PrimaryMetric
     secondary: SecondaryMetric
+    spend_usd: float | int | None = None
+    qualifying_outcomes: int | None = None
 
 
 class CreativeRecommendationItem(StrictModel):
@@ -86,6 +90,8 @@ class CreativeRecommendationItem(StrictModel):
     element: str
     proposed_change: str
     reference: str | None = None
+    reason: str | None = None
+    source_id: str | None = None
 
 
 class ComparisonItem(StrictModel):
