@@ -26,8 +26,10 @@ def process_case(request, telemetry: RunTelemetry) -> OutputRow:
 
     for attempt in range(1, MAX_RETRIES + 2):
         usage_sink: dict[str, int] = {}
-        proposal = run_case_agent(bundle, validation_feedback=feedback, usage_sink=usage_sink)
-        telemetry.add_case_usage(usage_sink)
+        proposal, used_model = run_case_agent(
+            bundle, validation_feedback=feedback, usage_sink=usage_sink
+        )
+        telemetry.add_case_usage(used_model, usage_sink)
 
         row = allocate_from_proposal(bundle, proposal)
         errors = validate_output_row(row, bundle)
@@ -73,7 +75,7 @@ def main() -> None:
     if args.limit is not None:
         requests = requests[: args.limit]
 
-    telemetry = RunTelemetry(model_name=get_model_name())
+    telemetry = RunTelemetry(primary_model=get_model_name())
     rows: list[OutputRow] = []
     for req in requests:
         rows.append(process_case(req, telemetry))

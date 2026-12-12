@@ -27,10 +27,19 @@ DB_PATHS: dict[str, Path] = {
     "video_segment_metrics": DATASET_DIR / "video_segment_metrics.sqlite",
 }
 
-DEFAULT_MODEL: str = "gemini-2.5-flash"
+DEFAULT_MODEL: str = "gemini-3.5-flash-lite"
+DEFAULT_FALLBACK_MODEL: str = "gemma-4-31b-it"
 
-# Placeholder per-1M token USD pricing; update to match the exact model used in the final run.
+# Rate limits per model (RPM, TPM, RPD)
+MODEL_LIMITS: dict[str, dict[str, int]] = {
+    "gemini-3.5-flash-lite": {"rpm": 15, "tpm": 250_000, "rpd": 500},
+    "gemma-4-31b-it": {"rpm": 30, "tpm": 16_000, "rpd": 14_400},
+}
+
+# Per-1M token USD pricing (update if official billing tier differs)
 MODEL_PRICING_PER_1M: dict[str, dict[str, float]] = {
+    "gemini-3.5-flash-lite": {"input": 0.10, "output": 0.40},
+    "gemma-4-31b-it": {"input": 0.00, "output": 0.00},
     "gemini-2.5-flash": {"input": 0.15, "output": 0.60},
     "gemini-2.5-pro": {"input": 1.25, "output": 10.00},
 }
@@ -53,5 +62,10 @@ def get_google_api_key(*, required: bool = False) -> str | None:
 
 
 def get_model_name() -> str:
-    """Return the configured Gemini model identifier."""
+    """Return the configured primary Gemini model identifier."""
     return os.environ.get("GEMINI_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL
+
+
+def get_fallback_model_name() -> str:
+    """Return the configured fallback model identifier."""
+    return os.environ.get("GEMINI_FALLBACK_MODEL", DEFAULT_FALLBACK_MODEL).strip() or DEFAULT_FALLBACK_MODEL
