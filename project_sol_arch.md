@@ -14,8 +14,9 @@ The system must process all 500 scored requests and generate the required `outpu
 |---|---|
 | Development environment | Antigravity |
 | Programming language | Python |
-| Agent framework | Google Agent Development Kit (ADK) |
+| Agent framework | Google Agent Development Kit (ADK) with agents-CLI|
 | LLM / Reasoning Engine | Google Gemini via API key |
+| Tools | Tools to process SQLite and CSV data operations in python|
 | Data storage | SQLite and CSV |
 | Data processing | Pandas and NumPy |
 | Media processing | Python image/video processing libraries and Gemini vision capabilities where appropriate |
@@ -29,7 +30,56 @@ Do not use Hugging Face or LiteLLM for the LLM connection.
 
 The system follows this architecture. The model interprets evidence and proposes a plan; deterministic Python code owns data eligibility, metric calculations, allocation limits, serialization and final validation.
 
-1. **Input Layer:** Read each row of `marketing_requests.csv`, its campaign brief and the request's `as_of` cutoff. Establish the client's objective, qualifying outcome, secondary limit, budget, deadline and any test prices before retrieving evidence.
+## 1. Input Layer
+
+**Purpose:** Understand each marketing request and prepare its requirements before retrieving performance evidence or making decisions.
+
+### Responsibilities
+
+1. Read each row from `marketing_requests.csv`.
+2. Identify the relevant client and campaign, then retrieve the corresponding campaign brief.
+3. Extract the request-specific `as_of` cutoff date.
+4. Identify and structure the client's decision requirements:
+   - Primary objective and metric to optimize.
+   - Qualifying outcome definition.
+   - Secondary metric and its specified limit.
+   - Available or remaining budget.
+   - Decision deadline, if provided.
+   - A/B testing prices, fees, and other test costs, if provided.
+5. Identify missing, ambiguous, or conflicting information and preserve it for validation rather than making assumptions.
+
+### Important Rules
+
+- Information may come from both `marketing_requests.csv` and the corresponding campaign brief.
+- Do not assume every request contains all the required information.
+- Never invent missing budgets, deadlines, test prices, qualifying outcomes, or metric limits.
+- Preserve the original `as_of` cutoff for all subsequent evidence retrieval and analysis.
+- Do not make ad-selection, budget-allocation, or performance decisions in this layer. Those responsibilities belong to later layers.
+
+### Expected Output
+
+The Input Layer should produce a structured request object containing the extracted information.
+
+Illustrative example:
+
+```python
+{
+    "case_id": "case_001",
+    "campaign_id": "campaign_06",
+    "as_of": "2026-12-10",
+    "primary_objective": "minimize_cost_per_purchase",
+    "qualifying_outcome": "confirmed_purchase",
+    "secondary_metric": "return_rate",
+    "secondary_limit": 0.08,
+    "budget_usd": 10000,
+    "deadline": None,
+    "test_costs": None
+}
+```
+
+The actual field names, values, and data types must be determined from the dataset schemas and request definitions.
+
+**Design principle:** The Input Layer establishes what the client wants and the constraints governing the decision. It does not determine which ads deserve funding.
 
 2. **Data Retrieval Layer:** Use narrow, typed, case-scoped Python tools to retrieve only the relevant brief, eligible client scopes, ads, delivery records, outcome and secondary reports, limits, completed tests and creative assets. Return source IDs and provenance with the evidence. Do not expose unrestricted SQL or the full dataset to the model.
 
