@@ -203,5 +203,40 @@
     "media_path": "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-03.jpg",
     "status": "inspected",
     "summary": "1. **Main Subject & Background:** A woman wearing a black blazer and dark shirt is holding a dark red/maroon smartphone with a matching case against a neutral, plain background.\n2. **Visible Text/Headline/Offer/CTA:** The DailyObjects logo (stylized \"DO\") is visible in small white text near the bottom left corner of the phone case. No headline, offer, or CTA is present.\n3. **Product Visibility & Framing:** The smartphone and case are held prominently in the foreground, angled towards the viewer, making the case color, texture, and camera cutout design clearly visible."
+  },
+  "media/gong-cha-vietnam/mint-series-drinks-preview-1803877917548951.jpg": {
+    "media_path": "media/gong-cha-vietnam/mint-series-drinks-preview-1803877917548951.jpg",
+    "status": "inspected",
+    "summary": "(1) **Main subject and background:** A holiday-themed promotional photo featuring four mint-colored drinks arranged on a light blue surface. Props include a stack of chocolate sandwich cookies, loose mint leaves, a blue glitter ball, a blue star ornament, a red Christmas ornament, and a red paper Christmas tree. \n\n(2) **Visible text/headline/offer/CTA:** The script text \"Mint\" is written in blue above the drinks, with the dot above the \"i\" replaced by a small red star. No explicit CTA or offer is present.\n\n(3) **Product visibility and framing:** Four distinct mint beverages are centrally framed: a tall milk tea with foam and cookie crumbs, a blended shake with whipped cream and cookie crumbles, a short iced drink with boba pearls, and an additional drink view."
+  },
+  "media/samsung/fold8-quick-share-2640137879781161.mp4": {
+    "media_path": "media/samsung/fold8-quick-share-2640137879781161.mp4",
+    "status": "inspected",
+    "summary": "The video's timeline is detailed below:\n- **00:00 - 00:03**: The opening hook where the video begins and a woman asks, \"You're afraid of switching your phone?\"\n- **00:08 - 00:10**: The product demo showing a person using a Samsung phone with the \"Quick Share\" feature.\n- **00:13 - 00:15**: On-screen text reading \"The all-new Galaxy Z Fold8 Ultra | Fold8 with Quick Share\" and the Samsung logo, with the voiceover saying \"Quick Share with anyone. I just needed my shirt off.\" The Call to Action (CTA) for the ad is \"Learn More\"."
+  },
+  "media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4": {
+    "media_path": "media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4",
+    "status": "inspected",
+    "summary": "- **00:00\u201300:03:** An opening hook featuring a group of Calico Critters doll figures standing in front of a dollhouse, with upbeat music playing.\n- **00:03\u201300:11:** The product demo portion shows children playing with the dollhouse, opening the front door, putting the doll figures inside, and interacting with the accessories like a bed and a bathtub.\n- **00:11\u201300:15:** On-screen text introduces the product name, \"Red Roof Cozy Cottage Starter House,\" with the Calico Critters logo and packaging displayed. A voiceover invites viewers to enjoy playing with the dollhouse and friends."
+  },
+  "media/postman/api-platform-finserv-guide-4126846444292440.jpg": {
+    "media_path": "media/postman/api-platform-finserv-guide-4126846444292440.jpg",
+    "status": "inspected",
+    "summary": "Based on the provided image, here is a concise description for a marketing analyst:\n\n1. **Main Subject and Background:** The ad features a clean, gradient background transitioning from soft peach to white, designed to highlight an informational guide.\n2. **Visible Text, Headline, and CTA:**\n   * **Brand:** Postman (logo top left and on the guide cover)\n   * **Headline:** \"A faster way to tame API sprawl.\"\n   * **Subheadline:** \"Platform engineering tips for a growing API footprint.\"\n   * **Guide Title:** \"Platform Engineering for Financial Services: From API Sprawl to Governed by Default\"\n   * **CTA (Call to Action):** \"Read the guide\" (contained within an orange button).\n3. **Product Visibility and Framing:** The featured product is an e-book or guide, displayed prominently on the right side as a physical book mockup with vector illustrations depicting banking/financial APIs, governance, and architecture."
+  },
+  "media/postman/api-platform-guide-908447204974668.jpg": {
+    "media_path": "media/postman/api-platform-guide-908447204974668.jpg",
+    "status": "inspected",
+    "summary": "Based on the provided image, here is a concise description for a marketing analyst:\n\n1. **Main Subject and Background:** \n   - A digital ad featuring a promotional graphic for an informational guide.\n   - The background is a soft, gradient fade transitioning from white at the top to a warm peach/orange tone at the bottom.\n\n2. **Visible Text, Headline, Offer, and CTA:**\n   - **Brand:** Postman (logo and name).\n   - **Headline:** \"A faster way to tame API sprawl.\"\n   - **Sub-headline/Description:** \"Platform engineering tips for a growing API footprint.\"\n   - **Call to Action (CTA):** An orange button with the text \"Read the guide\".\n\n3. **Product Visibility and Framing:**\n   - On the right side, there is a prominent mockup of a guide book cover titled: *\"API Platform Engineering: From API Sprawl to Governed by Default\"*. \n   - The cover features stylized isometric illustrations related to finance, data architecture, and security, along with the Postman branding."
+  },
+  "media/cursor/review-agent-work-faster-1594766782215046.mp4": {
+    "media_path": "media/cursor/review-agent-work-faster-1594766782215046.mp4",
+    "status": "inspected",
+    "summary": "The ad video can be described by timestamps: \n- **00:00 - 00:03:** Opening hook \n- **00:07:** When the product/app demo appears\n- **00:25:** On-screen text, audio/voiceover cues, and CTA."
+  },
+  "media/cursor/demo-first-review-1533986461599660.mp4": {
+    "media_path": "media/cursor/demo-first-review-1533986461599660.mp4",
+    "status": "inspected",
+    "summary": "Here is a detailed breakdown of the video's content and structure, with timestamps:\n\n- **00:00\u201300:03:** Opening hook with the speaker sharing a valuable tip about running multiple agents on a single prompt.\n- **00:03\u201300:23:** Product/App demo and explanation of how improved outputs streamline the development and review process.\n- **00:23\u201300:26:** On-screen display of the brand's logo and name, Cursor, accompanied by a concluding voiceover cue."
   }
 }

@@ -12,6 +12,7 @@ from typing import Any, Callable
 from google.adk.agents import Agent
 from google.adk.runners import InMemoryRunner
 from google.genai import types
+from pydantic import ValidationError
 
 from code.config import (
     MODEL_LIMITS,
@@ -97,7 +98,7 @@ class RateLimiter:
 
 _RATE_LIMITER = RateLimiter()
 _RETRY_AFTER_PATTERN = re.compile(r"retry in ([\d.]+)\s*s", re.IGNORECASE)
-MAX_MODEL_ATTEMPTS = 5
+MAX_MODEL_ATTEMPTS = 7
 
 
 def _retry_delay_seconds(message: str, attempt: int) -> float:
@@ -106,6 +107,19 @@ def _retry_delay_seconds(message: str, attempt: int) -> float:
     if retry_after:
         return min(float(retry_after.group(1)) + 1.0, 120.0)
     return min(5.0 * (2**attempt), 60.0)
+
+
+def _schema_validation_feedback(error: ValidationError) -> str:
+    errors = error.errors(include_input=False, include_url=False)
+    details = "; ".join(
+        f"{'.'.join(str(part) for part in item['loc']) or 'response'}: {item['msg']}"
+        for item in errors
+    )
+    return (
+        f"Your previous response was invalid: {details}. "
+        "Return a complete valid AgentPlanProposal JSON object only; do not include prose. "
+        "For every comparison, include comparison_id explicitly and use null for proposed tests."
+    )
 
 
 def build_case_tools(bundle: CaseEvidenceBundle) -> list[Callable[..., Any]]:
@@ -257,17 +271,32 @@ async def run_case_agent_async(
 
     last_exc: Exception | None = None
     for model_name in candidates:
+        schema_retries = 0
+        feedback = validation_feedback
         for attempt in range(MAX_MODEL_ATTEMPTS):
             try:
                 proposal = await _run_with_model(
-                    bundle, model_name, context_json, validation_feedback, usage_sink
+                    bundle, model_name, context_json, feedback, usage_sink
                 )
                 return proposal, model_name
             except Exception as exc:
                 last_exc = exc
+                if isinstance(exc, ValidationError):
+                    print(
+                        f"[{bundle.request.case_id}] {model_name} response did not match "
+                        "AgentPlanProposal; retrying with schema feedback.",
+                        flush=True,
+                    )
+                    if schema_retries >= 1:
+                        break
+                    schema_feedback = _schema_validation_feedback(exc)
+                    feedback = f"{feedback}\n\n{schema_feedback}" if feedback else schema_feedback
+                    schema_retries += 1
+                    continue
+
                 msg = str(exc).lower()
                 if any(k in msg for k in ("429", "503", "resource_exhausted", "unavailable", "quota", "rate")):
-                    if "perday" in msg or "daily" in msg:
+                    if "perday" in msg or "per day" in msg or "daily" in msg:
                         _RATE_LIMITER.mark_exhausted(model_name)
                         break
                     if attempt + 1 < MAX_MODEL_ATTEMPTS:
