@@ -46,8 +46,15 @@ class RateLimiter:
         self._call_times: dict[str, deque[float]] = {}
         self._token_events: dict[str, deque[tuple[float, int]]] = {}
         self._daily_calls: dict[str, int] = {}
+        self._exhausted: set[str] = set()
+        self._lock = asyncio.Lock()
+
+    def mark_exhausted(self, model_name: str) -> None:
+        self._exhausted.add(model_name)
 
     def rpd_exhausted(self, model_name: str) -> bool:
+        if model_name in self._exhausted:
+            return True
         lim = MODEL_LIMITS.get(model_name, {})
         rpd = lim.get("rpd")
         if rpd is None:
@@ -58,31 +65,32 @@ class RateLimiter:
         lim = MODEL_LIMITS.get(model_name, {"rpm": 15, "tpm": 200_000})
         rpm = lim["rpm"]
         tpm = lim["tpm"]
-        times = self._call_times.setdefault(model_name, deque())
-        toks = self._token_events.setdefault(model_name, deque())
 
         while True:
-            now = time.monotonic()
-            while times and now - times[0] >= 62.0:
-                times.popleft()
-            while toks and now - toks[0][0] >= 62.0:
-                toks.popleft()
+            async with self._lock:
+                times = self._call_times.setdefault(model_name, deque())
+                toks = self._token_events.setdefault(model_name, deque())
+                now = time.monotonic()
+                while times and now - times[0] >= 62.0:
+                    times.popleft()
+                while toks and now - toks[0][0] >= 62.0:
+                    toks.popleft()
 
-            used_tokens = sum(t for _, t in toks)
-            rpm_ok = len(times) < rpm
-            tpm_ok = (used_tokens + est_tokens) <= tpm or len(toks) == 0
+                used_tokens = sum(t for _, t in toks)
+                rpm_ok = len(times) < rpm
+                tpm_ok = (used_tokens + est_tokens) <= tpm or len(toks) == 0
 
-            if rpm_ok and tpm_ok:
-                times.append(now)
-                toks.append((now, est_tokens))
-                self._daily_calls[model_name] = self._daily_calls.get(model_name, 0) + 1
-                return
+                if rpm_ok and tpm_ok:
+                    times.append(now)
+                    toks.append((now, est_tokens))
+                    self._daily_calls[model_name] = self._daily_calls.get(model_name, 0) + 1
+                    return
 
-            wait_s = 2.0
-            if not rpm_ok and times:
-                wait_s = max(wait_s, 62.0 - (now - times[0]))
-            if not tpm_ok and toks:
-                wait_s = max(wait_s, 62.0 - (now - toks[0][0]))
+                wait_s = 2.0
+                if not rpm_ok and times:
+                    wait_s = max(wait_s, 62.0 - (now - times[0]))
+                if not tpm_ok and toks:
+                    wait_s = max(wait_s, 62.0 - (now - toks[0][0]))
             await asyncio.sleep(min(wait_s, 15.0))
 
 
@@ -248,6 +256,8 @@ async def run_case_agent_async(
                 last_exc = exc
                 msg = str(exc).lower()
                 if any(k in msg for k in ("429", "503", "resource_exhausted", "unavailable", "quota", "rate")):
+                    if "perday" in msg or "daily" in msg or ("429" in msg and attempt == 1):
+                        _RATE_LIMITER.mark_exhausted(model_name)
                     await asyncio.sleep(5.0 * (attempt + 1))
                     continue
                 raise
