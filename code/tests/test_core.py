@@ -6,9 +6,10 @@ import unittest
 from pydantic import ValidationError
 
 from code import analysis
+from code.agent import _retry_delay_seconds
 from code.config import DATASET_DIR
 from code.input_layer import load_requests
-from code.models import MarketingRequest, OutputRow
+from code.models import AgentPlanProposal, MarketingRequest, OutputRow
 from code.pre_validation import build_case_evidence_bundle
 
 
@@ -33,6 +34,10 @@ def _make_req(**overrides) -> MarketingRequest:
 
 
 class TestCorePipeline(unittest.TestCase):
+    def test_retry_delay_uses_provider_hint_and_exponential_backoff(self) -> None:
+        self.assertAlmostEqual(_retry_delay_seconds("Please retry in 58.2s.", 0), 59.2)
+        self.assertEqual(_retry_delay_seconds("503 UNAVAILABLE", 2), 20.0)
+
     def test_as_of_cutoff_and_pending_settlement(self) -> None:
         req = _make_req(as_of="2026-06-05")
         scopes = [{"scope_id": "s1", "eligible": 1, "max_spend_usd": 80.0}]
@@ -154,6 +159,24 @@ class TestCorePipeline(unittest.TestCase):
                 rationale="ok",
                 unknown_extra_field=123,  # type: ignore[call-arg]
             )
+
+    def test_proposed_comparison_missing_id_defaults_to_null(self) -> None:
+        proposal = AgentPlanProposal.model_validate(
+            {
+                "comparisons": [
+                    {
+                        "status": "proposed",
+                        "arms": ["current", "variant"],
+                        "varied": ["opening"],
+                        "held_fixed": ["audience", "placement"],
+                    }
+                ],
+                "rationale": "Test.",
+            }
+        )
+
+        self.assertIsNone(proposal.comparisons[0].comparison_id)
+        self.assertIsNone(proposal.model_dump()["comparisons"][0]["comparison_id"])
 
     def test_sample_case_01_end_to_end_bundle(self) -> None:
         reqs = load_requests(DATASET_DIR / "sample_marketing_requests.csv")

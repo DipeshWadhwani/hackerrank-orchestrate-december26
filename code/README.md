@@ -6,9 +6,11 @@ This directory contains the runnable Marketing Decision Agent built with **Googl
 
 ## Setup
 
-1. Install Python 3.11+ dependencies:
-   - `google-adk`, `google-genai`, `pydantic`, `python-dotenv`
-2. Configure your API key in `.env` at the repository root (see `.env.example`):
+1. Install Python 3.11+ dependencies from the repository root:
+   ```bash
+   python -m pip install -r code/requirements.txt
+   ```
+2. Configure your API key in the environment or an untracked `.env` at the repository root:
    ```env
    GOOGLE_API_KEY=your_actual_key_here
    GEMINI_MODEL=gemini-3.5-flash-lite

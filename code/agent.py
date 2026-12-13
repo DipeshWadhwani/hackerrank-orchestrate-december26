@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import time
 from collections import deque
 from typing import Any, Callable
@@ -95,6 +96,16 @@ class RateLimiter:
 
 
 _RATE_LIMITER = RateLimiter()
+_RETRY_AFTER_PATTERN = re.compile(r"retry in ([\d.]+)\s*s", re.IGNORECASE)
+MAX_MODEL_ATTEMPTS = 5
+
+
+def _retry_delay_seconds(message: str, attempt: int) -> float:
+    """Honor provider retry hints, with capped exponential backoff otherwise."""
+    retry_after = _RETRY_AFTER_PATTERN.search(message)
+    if retry_after:
+        return min(float(retry_after.group(1)) + 1.0, 120.0)
+    return min(5.0 * (2**attempt), 60.0)
 
 
 def build_case_tools(bundle: CaseEvidenceBundle) -> list[Callable[..., Any]]:
@@ -246,7 +257,7 @@ async def run_case_agent_async(
 
     last_exc: Exception | None = None
     for model_name in candidates:
-        for attempt in range(2):
+        for attempt in range(MAX_MODEL_ATTEMPTS):
             try:
                 proposal = await _run_with_model(
                     bundle, model_name, context_json, validation_feedback, usage_sink
@@ -256,9 +267,11 @@ async def run_case_agent_async(
                 last_exc = exc
                 msg = str(exc).lower()
                 if any(k in msg for k in ("429", "503", "resource_exhausted", "unavailable", "quota", "rate")):
-                    if "perday" in msg or "daily" in msg or ("429" in msg and attempt == 1):
+                    if "perday" in msg or "daily" in msg:
                         _RATE_LIMITER.mark_exhausted(model_name)
-                    await asyncio.sleep(5.0 * (attempt + 1))
+                        break
+                    if attempt + 1 < MAX_MODEL_ATTEMPTS:
+                        await asyncio.sleep(_retry_delay_seconds(msg, attempt))
                     continue
                 raise
 

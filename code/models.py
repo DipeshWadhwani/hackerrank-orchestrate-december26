@@ -98,7 +98,7 @@ class ComparisonItem(StrictModel):
     """Single analyzed or proposed A/B comparison in comparisons_json."""
 
     status: Literal["analyzed", "proposed"]
-    comparison_id: str | None
+    comparison_id: str | None = None
     arms: list[str]
     varied: list[str]
     held_fixed: list[str]

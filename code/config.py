@@ -55,7 +55,7 @@ def get_google_api_key(*, required: bool = False) -> str | None:
         if required:
             raise RuntimeError(
                 "GOOGLE_API_KEY is not set. Set it in your environment or .env file "
-                "(see .env.example) before running the Gemini agent."
+                "(see code/README.md) before running the Gemini agent."
             )
         return None
     return key
